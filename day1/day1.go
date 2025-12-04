@@ -33,11 +33,11 @@ func CalculateRunningSumAtZero(filepath string) (int, error) {
 			}
 			runningSum += 100
 		}
-		if runningSum >= 100 {
-			if oldPosition < 100 {
-				revs += 1
-			}
+		if runningSum > 100 {
+			revs += 1
 			runningSum = runningSum % 100
+		} else if runningSum == 100 {
+			runningSum = 0
 		}
 		fmt.Println("Current rotation:", rotation, "Running sum:", runningSum)
 		if runningSum == 0 {
