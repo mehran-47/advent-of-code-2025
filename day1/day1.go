@@ -18,23 +18,33 @@ func CalculateRunningSumAtZero(filepath string) (int, error) {
 	runningSumAtZeroCount := 0
 	scanner := bufio.NewScanner(f)
 	for scanner.Scan() {
+		oldPosition := runningSum
 		if utf8.RuneCountInString(scanner.Text()) == 0 {
 			continue
 		}
-		rotation, err := ParseRotation(scanner.Text())
+		rotation, revs, err := ParseRotation(scanner.Text())
 		if err != nil {
 			return -1, err
 		}
 		runningSum += rotation
 		if runningSum < 0 {
+			if oldPosition > 0 {
+				revs += 1
+			}
 			runningSum += 100
 		}
-		runningSum = runningSum % 100
+		if runningSum >= 100 {
+			if oldPosition < 100 {
+				revs += 1
+			}
+			runningSum = runningSum % 100
+		}
 		fmt.Println("Current rotation:", rotation, "Running sum:", runningSum)
 		if runningSum == 0 {
 			// fmt.Println("Returned to starting orientation!")
 			runningSumAtZeroCount++
 		}
+		runningSumAtZeroCount += revs
 	}
 	if err := scanner.Err(); err != nil {
 		return -1, err
@@ -43,14 +53,14 @@ func CalculateRunningSumAtZero(filepath string) (int, error) {
 	return runningSumAtZeroCount, nil
 }
 
-func ParseRotation(s string) (int, error) {
+func ParseRotation(s string) (int, int, error) {
 	val, _ := strconv.Atoi(s[1:])
-	modded := val % 100
+	modded, rotations := val%100, val/100
 	N := modded
 	if s[0] == 'L' {
 		N = -modded
 	}
-	return N, nil
+	return N, rotations, nil
 }
 
 func main() {
